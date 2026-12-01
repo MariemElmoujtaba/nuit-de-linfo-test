@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nuit Blanche Numérique</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* ===== 1. COULEURS (change-les ici pour changer tout le design) ===== */
+:root {
+  --fond: #f3f1ea;
+  --carte: #ffffff;
+  --texte: #1b2340;
+  --doux: #5b6482;
+  --accent: #2f4bd8;
+  --lune: #e8b923;
+  --bon: #1f8a5b;
+  --mauvais: #c8382f;
+  --bord: #d9d6ca;
+}
+:root[data-theme="nuit"] {
+  --fond: #0e1330;
+  --carte: #172046;
+  --texte: #eef0fb;
+  --doux: #a4abd0;
+  --accent: #8fa2ff;
+  --lune: #f5d35c;
+  --bon: #5fd3a0;
+  --mauvais: #ff7f75;
+  --bord: #2b3668;
+}
+
+/* ===== 2. BASE ===== */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  background: var(--fond);
+  color: var(--texte);
+  line-height: 1.6;
+  transition: background .3s, color .3s;
+}
+main { max-width: 760px; margin: 0 auto; padding: 0 20px 60px; }
+h1 { font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.05; font-weight: 800; margin: 0 0 16px; }
+h2 { font-size: 1.6rem; margin: 0 0 8px; }
+p { margin: 0 0 12px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* ===== 3. EN-TÊTE ===== */
+header { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; }
+.lune {
+  width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--lune); box-shadow: inset -12px -4px 0 rgba(0,0,0,.12);
+}
+.theme-btn {
+  font: inherit; background: none; color: var(--texte); cursor: pointer;
+  border: 1px solid var(--bord); border-radius: 999px; padding: 6px 16px;
+}
+.hero { padding: 30px 0 20px; }
+.hero p { color: var(--doux); font-size: 1.15rem; max-width: 52ch; }
+
+/* ===== 4. SECTIONS ===== */
+section { margin-top: 40px; }
+.carte {
+  background: var(--carte); border: 1px solid var(--bord);
+  border-radius: 14px; padding: 24px;
+}
+label { display: block; font-weight: 600; margin-top: 18px; }
+label output { color: var(--accent); }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.resultat { margin-top: 24px; padding-top: 20px; border-top: 1px dashed var(--bord); }
+.gros { font-size: 2.6rem; font-weight: 800; line-height: 1; }
+.note { color: var(--doux); font-size: .9rem; }
+
+/* Quiz */
+.reponses { display: grid; gap: 10px; margin-top: 14px; }
+button.rep {
+  font: inherit; text-align: left; cursor: pointer; color: var(--texte);
+  background: transparent; border: 1px solid var(--bord); border-radius: 10px; padding: 12px 14px;
+}
+button.rep:hover:not(:disabled) { border-color: var(--accent); }
+button.rep.juste { border-color: var(--bon); background: color-mix(in srgb, var(--bon) 18%, transparent); }
+button.rep.faux { border-color: var(--mauvais); background: color-mix(in srgb, var(--mauvais) 18%, transparent); }
+.btn {
+  font: inherit; font-weight: 600; cursor: pointer; margin-top: 16px;
+  background: var(--accent); color: var(--fond); border: 0; border-radius: 10px; padding: 10px 20px;
+}
+#explication { min-height: 3em; margin-top: 12px; color: var(--doux); }
+
+/* Gestes */
+.gestes { list-style: none; padding: 0; margin: 0; }
+.gestes li { padding: 10px 0; border-bottom: 1px solid var(--bord); }
+.gestes label { display: flex; gap: 12px; margin: 0; font-weight: 400; cursor: pointer; }
+.gestes input { width: 20px; height: 20px; accent-color: var(--bon); flex: none; margin-top: 4px; }
+.gestes input:checked + span { text-decoration: line-through; color: var(--doux); }
+.barre { height: 10px; background: var(--bord); border-radius: 99px; overflow: hidden; margin-top: 16px; }
+.barre div { height: 100%; width: 0; background: var(--bon); transition: width .4s; }
+
+footer { margin-top: 50px; color: var(--doux); font-size: .9rem; }
+
+/* Easter egg : pluie d'étoiles */
+.etoile { position: fixed; top: -30px; font-size: 1.6rem; pointer-events: none; animation: chute 3s linear forwards; z-index: 10; }
+@keyframes chute { to { transform: translateY(110vh) rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .etoile { animation-duration: .01s; } * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+
+  <header>
+    <!-- Astuce : clique 5 fois sur la lune ! -->
+    <button class="lune" id="lune" aria-label="Lune"></button>
+    <button class="theme-btn" id="themeBtn">Mode clair</button>
+  </header>
+
+  <div class="hero">
+    <h1>Votre journée en ligne pèse plus lourd que vous ne croyez.</h1>
+    <p>Chaque vidéo, chaque mail et chaque visio passe par des serveurs qui consomment de l'électricité jour et nuit. Mesurez votre empreinte, testez vos connaissances, puis changez 3 habitudes.</p>
+  </div>
+
+  <!-- ===== SECTION 1 : CALCULATEUR ===== -->
+  <section>
+    <h2>Calculez votre journée</h2>
+    <div class="carte">
+      <label for="streaming">Streaming vidéo : <output id="vStreaming">2</output> h</label>
+      <input type="range" id="streaming" min="0" max="10" step="0.5" value="2">
+
+      <label for="mails">Mails envoyés : <output id="vMails">20</output></label>
+      <input type="range" id="mails" min="0" max="100" step="5" value="20">
+
+      <label for="visio">Visioconférence : <output id="vVisio">1</output> h</label>
+      <input type="range" id="visio" min="0" max="8" step="0.5" value="1">
+
+      <div class="resultat" aria-live="polite">
+        <div class="gros"><span id="total">0</span> g de CO₂</div>
+        <p id="equivalent"></p>
+        <p class="note">Ordres de grandeur simplifiés, utiles pour comparer, pas pour mesurer au gramme près.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 2 : QUIZ ===== -->
+  <section>
+    <h2>Testez-vous en 3 questions</h2>
+    <div class="carte" id="quiz">
+      <p class="note" id="progression"></p>
+      <p id="question" style="font-weight:600;font-size:1.15rem"></p>
+      <div class="reponses" id="reponses"></div>
+      <p id="explication" aria-live="polite"></p>
+      <button class="btn" id="suivant" hidden>Question suivante</button>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 3 : GESTES ===== -->
+  <section>
+    <h2>Vos 5 gestes simples</h2>
+    <div class="carte">
+      <ul class="gestes" id="gestes"></ul>
+      <div class="barre"><div id="barre"></div></div>
+      <p class="note" id="bilanGestes" style="margin-top:8px"></p>
+    </div>
+  </section>
+
+  <footer>Projet d'entraînement Nuit de l'Info. HTML, CSS et JavaScript, sans bibliothèque.</footer>
+</main>
+
+<script>
+/* ===== A. MODE CLAIR / NUIT (sauvegardé dans le navigateur) ===== */
+const racine = document.documentElement;
+const themeBtn = document.getElementById("themeBtn");
+
+function appliquerTheme(theme) {
+  if (theme === "nuit") racine.dataset.theme = "nuit";
+  else delete racine.dataset.theme;
+  themeBtn.textContent = theme === "nuit" ? "Mode clair" : "Mode nuit";
+  try { localStorage.setItem("theme", theme); } catch (e) {}
+}
+let themeActuel = "nuit";
+try { themeActuel = localStorage.getItem("theme") || "nuit"; } catch (e) {}
+appliquerTheme(themeActuel);
+themeBtn.addEventListener("click", () => {
+  themeActuel = racine.dataset.theme === "nuit" ? "clair" : "nuit";
+  appliquerTheme(themeActuel);
+});
+
+/* ===== B. CALCULATEUR ===== */
+// g de CO2 : streaming 36 g/h, mail 4 g, visio 55 g/h (estimations)
+const champs = {
+  streaming: { facteur: 36, sortie: "vStreaming" },
+  mails:     { facteur: 4,  sortie: "vMails" },
+  visio:     { facteur: 55, sortie: "vVisio" }
+};
+
+function calculer() {
+  let total = 0;
+  for (const id in champs) {
+    const valeur = parseFloat(document.getElementById(id).value);
+    document.getElementById(champs[id].sortie).textContent = valeur;
+    total += valeur * champs[id].facteur;
+  }
+  total = Math.round(total);
+  document.getElementById("total").textContent = total;
+  const km = (total / 200).toFixed(1); // ~200 g de CO2 par km en voiture
+  document.getElementById("equivalent").textContent =
+    `C'est l'équivalent d'environ ${km} km en voiture, chaque jour.`;
+}
+for (const id in champs) document.getElementById(id).addEventListener("input", calculer);
+calculer();
+
+/* ===== C. QUIZ ===== */
+const questions = [
+  {
+    q: "Quelle activité en ligne consomme le plus, en moyenne ?",
+    choix: ["Envoyer un mail", "Regarder une heure de vidéo en HD", "Lire un article"],
+    juste: 1,
+    expl: "La vidéo représente la plus grande part du trafic internet. Baisser la qualité d'image réduit sa consommation."
+  },
+  {
+    q: "Quel geste réduit le plus l'impact de votre smartphone ?",
+    choix: ["Changer de téléphone chaque année", "Le garder plus longtemps", "Acheter une coque verte"],
+    juste: 1,
+    expl: "La fabrication pèse la majorité de l'impact d'un appareil. Le garder le plus longtemps possible est le meilleur geste."
+  },
+  {
+    q: "Que faire des mails inutiles et des newsletters jamais lues ?",
+    choix: ["Les garder, ça ne coûte rien", "Se désabonner et les supprimer", "Les transférer à un ami"],
+    juste: 1,
+    expl: "Les mails stockés occupent des serveurs allumés en permanence. Se désabonner évite qu'ils arrivent."
+  }
+];
+
+let numero = 0, score = 0;
+const elQuestion = document.getElementById("question");
+const elReponses = document.getElementById("reponses");
+const elExpl = document.getElementById("explication");
+const elSuivant = document.getElementById("suivant");
+const elProg = document.getElementById("progression");
+
+function meilleurScore() {
+  try { return localStorage.getItem("meilleur"); } catch (e) { return null; }
+}
+
+function afficherQuestion() {
+  const courante = questions[numero];
+  elProg.textContent = `Question ${numero + 1} sur ${questions.length}`;
+  elQuestion.textContent = courante.q;
+  elExpl.textContent = "";
+  elSuivant.hidden = true;
+  elReponses.innerHTML = "";
+  courante.choix.forEach((texte, i) => {
+    const b = document.createElement("button");
+    b.className = "rep";
+    b.textContent = texte;
+    b.addEventListener("click", () => repondre(i));
+    elReponses.appendChild(b);
+  });
+}
+
+function repondre(i) {
+  const courante = questions[numero];
+  const boutons = elReponses.querySelectorAll("button");
+  boutons.forEach((b, idx) => {
+    b.disabled = true;
+    if (idx === courante.juste) b.classList.add("juste");
+  });
+  if (i === courante.juste) score++;
+  else boutons[i].classList.add("faux");
+  elExpl.textContent = courante.expl;
+  elSuivant.textContent = numero === questions.length - 1 ? "Voir mon score" : "Question suivante";
+  elSuivant.hidden = false;
+}
+
+elSuivant.addEventListener("click", () => {
+  numero++;
+  if (numero < questions.length) afficherQuestion();
+  else finQuiz();
+});
+
+function finQuiz() {
+  const ancien = meilleurScore();
+  if (ancien === null || score > parseInt(ancien, 10)) {
+    try { localStorage.setItem("meilleur", score); } catch (e) {}
+  }
+  const record = meilleurScore();
+  elProg.textContent = "Quiz terminé";
+  elQuestion.textContent = `Votre score : ${score} / ${questions.length}`;
+  elReponses.innerHTML = "";
+  elExpl.textContent = record !== null ? `Meilleur score sur cet appareil : ${record} / ${questions.length}.` : "";
+  elSuivant.textContent = "Rejouer";
+  elSuivant.hidden = false;
+  elSuivant.onclick = () => { numero = 0; score = 0; elSuivant.onclick = null; afficherQuestion(); };
+}
+afficherQuestion();
+
+/* ===== D. CHECKLIST DE GESTES ===== */
+const gestes = [
+  "Me désabonner de 3 newsletters que je ne lis pas",
+  "Baisser la qualité vidéo quand je regarde sur téléphone",
+  "Couper le Wi-Fi et éteindre ma box cette nuit",
+  "Supprimer 50 vieux mails ou photos en double",
+  "Garder mon téléphone un an de plus"
+];
+const liste = document.getElementById("gestes");
+let coches = [];
+try { coches = JSON.parse(localStorage.getItem("gestes") || "[]"); } catch (e) {}
+
+gestes.forEach((texte, i) => {
+  const li = document.createElement("li");
+  li.innerHTML = `<label><input type="checkbox"><span></span></label>`;
+  li.querySelector("span").textContent = texte;
+  const cb = li.querySelector("input");
+  cb.checked = coches.includes(i);
+  cb.addEventListener("change", majGestes);
+  liste.appendChild(li);
+});
+
+function majGestes() {
+  const etats = [...liste.querySelectorAll("input")].map(c => c.checked);
+  const faits = etats.filter(Boolean).length;
+  document.getElementById("barre").style.width = (faits / gestes.length * 100) + "%";
+  document.getElementById("bilanGestes").textContent =
+    faits === gestes.length ? "Bravo, les 5 gestes sont faits !" : `${faits} geste(s) sur ${gestes.length}`;
+  try {
+    localStorage.setItem("gestes", JSON.stringify(etats.map((v, i) => v ? i : -1).filter(i => i >= 0)));
+  } catch (e) {}
+}
+majGestes();
+
+/* ===== E. EASTER EGG : 5 clics sur la lune ===== */
+let clicsLune = 0;
+document.getElementById("lune").addEventListener("click", () => {
+  clicsLune++;
+  if (clicsLune === 5) {
+    clicsLune = 0;
+    for (let i = 0; i < 30; i++) {
+      const e = document.createElement("div");
+      e.className = "etoile";
+      e.textContent = ["⭐", "✨", "🌙"][i % 3];
+      e.style.left = Math.random() * 100 + "vw";
+      e.style.animationDelay = Math.random() * 1.5 + "s";
+      document.body.appendChild(e);
+      setTimeout(() => e.remove(), 5000);
+    }
+  }
+});
+</script>
+</body>
+</html>
